@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block topbar %}{{ m.month_nav(mc, 'stats', {'t': kind}) }}{% endblock %}
+{% block content %}
+<div class="seg inline">
+  {% for k in ['Expense', 'Income'] %}<a class="{{ 'on' if k == kind }}" href="{{ url_for('stats', m=mc.key, t=k) }}">{{ k }}</a>{% endfor %}
+</div>
+<section class="grid2 stats-layout">
+  <div class="card center"><div class="donut-box big">{{ donut }}</div></div>
+  <div class="card">
+    {% for name, value, share, color in items %}
+    <div class="rank">
+      <div class="rank-top"><span><i style="background:{{ color }}"></i>{{ name }} <small class="muted">{{ '%.0f'|format(share * 100) }}%</small></span>
+        <b class="{{ kind|lower }}">{{ value|money }}</b></div>
+      <div class="bar"><span style="width:{{ share * 100 }}%;background:{{ color }}"></span></div>
+    </div>
+    {% else %}{{ m.empty('No ' ~ kind|lower ~ ' recorded this month.') }}{% endfor %}
+  </div>
+</section>
+{% endblock %}

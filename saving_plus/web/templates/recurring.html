@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block topbar %}<a class="btn" href="{{ url_for('tx_new', repeat='Monthly') }}">+ New repeat</a>{% endblock %}
+{% block content %}
+<section class="card">
+  <p class="muted">Repeating items are added automatically on their dates, whenever you open the app.</p>
+  {% for r in rules %}
+  <div class="tx rule">
+    <span class="avatar" style="background:{{ r.category|color }}">{{ r.category[:1]|upper }}</span>
+    <span class="tx-main"><b>{{ r.category }}</b>
+      <small>{% if r.note %}{{ r.note }} · {% endif %}{{ r.frequency }} · {{ r.account }}{% if r.to_account %} → {{ r.to_account }}{% endif %} ·
+        {% if r.active %}Next: {{ r.next_date }}{% else %}Paused or finished{% endif %}</small></span>
+    <span class="amt {{ r.type|lower }}">{% if r.type == 'Income' %}+{% elif r.type == 'Expense' %}-{% endif %}{{ r.amount|money }}</span>
+    <span class="rule-actions">
+      <form method="post" action="{{ url_for('recurring_toggle', rid=r.id) }}">{{ m.csrf() }}<button class="btn small">{{ 'Pause' if r.active else 'Resume' }}</button></form>
+      <form method="post" action="{{ url_for('recurring_delete', rid=r.id) }}" data-confirm="Stop this repeat?">{{ m.csrf() }}<button class="btn small danger">Delete</button></form>
+    </span>
+  </div>
+  {% else %}{{ m.empty('Nothing repeats yet. When adding a transaction, choose Repeat, or press “+ New repeat”.') }}{% endfor %}
+</section>
+{% endblock %}

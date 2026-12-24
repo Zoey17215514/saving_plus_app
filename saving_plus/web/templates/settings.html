@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block topbar %}{% endblock %}
+{% block content %}
+<section class="card"><h2>Currency</h2>
+  <form class="inline-form" method="post" action="{{ url_for('set_currency') }}">
+    {{ m.csrf() }}<input name="currency" value="{{ currency }}" list="cur-list" maxlength="4" aria-label="Currency symbol" required>
+    <datalist id="cur-list">{% for c in currencies %}<option value="{{ c }}">{% endfor %}</datalist>
+    <button class="btn small primary">Apply</button></form>
+  <p class="hint">Pick one or type your own symbol (up to 4 characters).</p>
+</section>
+<section class="card"><h2>Categories</h2>
+  <div class="grid2">
+    {% for kind, names in [('Expense', cats_expense), ('Income', cats_income)] %}
+    <div><h3>{{ kind }}</h3>
+      {% for n in names %}
+      <form class="chip" method="post" action="{{ url_for('category_delete') }}" data-confirm="Remove {{ n }}? Old transactions keep their category name.">
+        {{ m.csrf() }}<input type="hidden" name="type" value="{{ kind }}"><input type="hidden" name="name" value="{{ n }}">
+        <span>{{ n }}</span><button aria-label="Remove {{ n }}">×</button></form>
+      {% endfor %}
+      <form class="inline-form" method="post" action="{{ url_for('category_add') }}">
+        {{ m.csrf() }}<input type="hidden" name="type" value="{{ kind }}"><input name="name" placeholder="New category" maxlength="40" required>
+        <button class="btn small primary">Add</button></form>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+<section class="card"><h2>Your data</h2>
+  <div class="btn-row">
+    <a class="btn" href="{{ url_for('export_csv') }}">Export CSV</a>
+    <a class="btn" href="{{ url_for('backup_db') }}">Download backup</a>
+  </div>
+  <div class="grid2">
+    <form class="form" method="post" action="{{ url_for('import_csv') }}" enctype="multipart/form-data">
+      {{ m.csrf() }}<label>Import CSV (same format as Export)<input type="file" name="file" accept=".csv,text/csv" required></label>
+      <button class="btn small">Import</button></form>
+    <form class="form" method="post" action="{{ url_for('restore_backup') }}" enctype="multipart/form-data" data-confirm="Restoring replaces ALL your current data. Continue?">
+      {{ m.csrf() }}<label>Restore a backup file<input type="file" name="file" accept=".db" required></label>
+      <button class="btn small">Restore</button></form>
+  </div>
+  <div class="btn-row">
+    <form method="post" action="{{ url_for('sample_data') }}" data-confirm="Add 6 months of demo data?">{{ m.csrf() }}<button class="btn">Load demo data</button></form>
+    <form method="post" action="{{ url_for('reset_data') }}" data-confirm="Delete ALL transactions, repeats and budgets? This cannot be undone.">{{ m.csrf() }}<button class="btn danger">Delete all transactions</button></form>
+  </div>
+</section>
+{% if not local_mode %}<section class="card"><h2>Account</h2>
+  <p class="muted">Signed in as <b>{{ user.username }}</b></p>
+  <div class="grid2">
+    <form class="form" method="post" action="{{ url_for('change_password') }}">
+      {{ m.csrf() }}<h3>Change password</h3>
+      <label>Current password <input type="password" name="old" required autocomplete="current-password"></label>
+      <label>New password <input type="password" name="new" required minlength="8" autocomplete="new-password"></label>
+      <label>Repeat new password <input type="password" name="again" required autocomplete="new-password"></label>
+      <button class="btn small primary">Change password</button></form>
+    <form class="form" method="post" action="{{ url_for('delete_account') }}" data-confirm="Permanently delete your account and ALL your data?">
+      {{ m.csrf() }}<h3>Delete my account</h3>
+      <p class="hint">This removes your account and every record. It cannot be undone.</p>
+      <label>Password <input type="password" name="password" required autocomplete="current-password"></label>
+      <button class="btn small danger">Delete everything</button></form>
+  </div>
+</section>{% endif %}
+{% endblock %}

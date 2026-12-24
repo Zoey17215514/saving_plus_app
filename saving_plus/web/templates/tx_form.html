@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block heading %}{{ 'Edit transaction' if tid else 'Add transaction' }}{% endblock %}
+{% block content %}
+<form class="card form narrow" method="post" id="tx-form">
+  {{ m.csrf() }}
+  {% for e in errors %}<div class="error">{{ e }}</div>{% endfor %}
+  <div class="seg" role="radiogroup">
+    {% for k in ['Expense', 'Income', 'Transfer'] %}
+    <label><input type="radio" name="type" value="{{ k }}" {{ 'checked' if tx.type == k else '' }}><span>{{ k }}</span></label>
+    {% endfor %}
+  </div>
+  <label>Date <input type="date" name="date" value="{{ tx.date }}" required></label>
+  <label>Amount <input name="amount" value="{{ tx.amount }}" inputmode="decimal" placeholder="0.00" required class="big-input" autofocus></label>
+  <label data-show="Expense,Income">Category
+    <input name="category" value="{{ tx.category }}" list="cat-list" maxlength="40" autocomplete="off" placeholder="Pick or type a new one">
+    <datalist id="cat-list" data-expense="{{ cats_expense|join('|') }}" data-income="{{ cats_income|join('|') }}"></datalist>
+  </label>
+  <label><span data-label-transfer="From account" data-label-other="Account">Account</span>
+    <select name="account" required>
+      {% for a in accounts %}<option {{ 'selected' if (tx.account or accounts[0]) == a else '' }}>{{ a }}</option>{% endfor %}
+    </select></label>
+  <label data-show="Transfer">To account
+    <select name="to_account">
+      {% for a in accounts %}<option {{ 'selected' if (tx.to_account or (accounts[1] if accounts|length > 1 else '')) == a else '' }}>{{ a }}</option>{% endfor %}
+    </select></label>
+  <label>Note (optional) <input name="note" value="{{ tx.note }}" maxlength="200"></label>
+  {% if not tid %}
+  <label>Repeat
+    <select name="repeat">
+      <option {{ 'selected' if tx.repeat == no_repeat else '' }}>{{ no_repeat }}</option>
+      {% for f in frequencies %}<option {{ 'selected' if tx.repeat == f else '' }}>{{ f }}</option>{% endfor %}
+    </select></label>
+  <p class="hint">Repeats are added automatically. A past start date is filled in up to today.</p>
+  {% endif %}
+  <div class="actions">
+    <button class="btn primary">Save</button>
+    <a class="btn" href="{{ url_for('transactions') }}">Cancel</a>
+  </div>
+</form>
+{% if tid %}
+<form class="narrow" method="post" action="{{ url_for('tx_delete', tid=tid) }}" data-confirm="Delete this transaction?">
+  {{ m.csrf() }}<button class="btn danger">Delete transaction</button>
+</form>
+{% endif %}
+{% endblock %}

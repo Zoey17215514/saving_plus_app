@@ -1,0 +1,22 @@
+{% macro csrf() %}<input type="hidden" name="csrf" value="{{ csrf_token }}">{% endmacro %}
+
+{% macro month_nav(mc, ep, extra={}) %}
+<div class="monthnav">
+  <a class="icon-btn" href="{{ url_for(ep, m=mc.prev, **extra) }}" aria-label="Previous month">‹</a>
+  <span class="month-title">{{ mc.title }}</span>
+  <a class="icon-btn" href="{{ url_for(ep, m=mc.next, **extra) }}" aria-label="Next month">›</a>
+  {% if not mc.is_current %}<a class="btn small" href="{{ url_for(ep, **extra) }}">Today</a>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro tx_row(t) %}
+<a class="tx" href="{{ url_for('tx_edit', tid=t.id) }}">
+  <span class="avatar" style="background:{{ t.category|color }}">{{ t.category[:1]|upper }}</span>
+  <span class="tx-main"><b>{{ t.category }}</b>
+    <small>{% if t.type == 'Transfer' %}{{ t.account }} → {{ t.to_account }} {% endif %}{{ t.note }}</small></span>
+  <span class="tx-acc">{% if t.type != 'Transfer' %}{{ t.account }}{% endif %}</span>
+  <span class="amt {{ t.type|lower }}">{% if t.type == 'Income' %}+{% elif t.type == 'Expense' %}-{% endif %}{{ t.amount|money }}</span>
+</a>
+{% endmacro %}
+
+{% macro empty(text) %}<p class="empty">{{ text }}</p>{% endmacro %}

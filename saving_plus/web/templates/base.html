@@ -1,0 +1,46 @@
+{% import "_m.html" as m with context %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ app_name }}{% endblock %}</title>
+  <meta name="theme-color" content="#1f3a4d">
+  <link rel="manifest" href="{{ url_for('manifest') }}">
+  <link rel="icon" href="{{ url_for('static', filename='icon-192.png') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icon-192.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='theme.js') }}"></script>
+</head>
+<body>
+{% block body %}
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><img src="{{ url_for('static', filename='icon-192.png') }}" alt=""><div>Saving<small>PLUS</small></div></div>
+    <nav>
+      {% for ep, label in nav %}
+      <a href="{{ url_for(ep) }}" class="{{ 'active' if endpoint == ep else '' }}">{{ label }}</a>
+      {% endfor %}
+    </nav>
+    <div class="side-foot">
+      <span class="who">{{ 'This PC' if local_mode else user.username }}</span>
+      <button type="button" class="link" id="theme-toggle">Dark mode</button>
+      {% if not local_mode %}<form method="post" action="{{ url_for('logout') }}">{{ m.csrf() }}<button class="link">Log out</button></form>{% endif %}
+    </div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <h1>{% block heading %}{{ endpoint|replace('_',' ')|title }}{% endblock %}</h1>
+      <div class="top-actions">{% block topbar %}{% endblock %}
+        <a class="btn primary" href="{{ url_for('tx_new') }}">+ Add</a></div>
+    </header>
+    {% with msgs = get_flashed_messages() %}{% if msgs %}
+    <div class="flash">{% for msg in msgs %}<div>{{ msg }}</div>{% endfor %}</div>
+    {% endif %}{% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}
+<script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block topbar %}{{ m.month_nav(mc, 'dashboard') }}{% endblock %}
+{% block content %}
+<section class="stats3">
+  <div class="card stat"><span>Income</span><b class="income">{{ inc|money }}</b></div>
+  <div class="card stat"><span>Expense</span><b class="expense">{{ exp|money }}</b></div>
+  <div class="card stat"><span>Balance</span><b class="{{ 'income' if inc >= exp else 'expense' }}">{{ (inc - exp)|money }}</b></div>
+</section>
+<section class="grid2">
+  <div class="card"><h2>Last 6 months</h2>{{ trend }}</div>
+  <div class="card center"><h2 class="left">Where your money goes</h2>
+    <div class="donut-box">{{ donut }}</div>
+    {% for name, share, color in legend %}
+    <div class="legend"><i style="background:{{ color }}"></i>{{ name }}<span>{{ '%.0f'|format(share * 100) }}%</span></div>
+    {% else %}<p class="muted">No spending yet</p>{% endfor %}
+  </div>
+</section>
+<section class="card">
+  <div class="card-head"><h2>Recent transactions</h2><a href="{{ url_for('transactions', m=mc.key) }}">See all</a></div>
+  {% for t in recent %}{{ m.tx_row(t) }}{% else %}{{ m.empty('No transactions this month. Press “+ Add” to start, or load demo data in Settings.') }}{% endfor %}
+</section>
+{% endblock %}

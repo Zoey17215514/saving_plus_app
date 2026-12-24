@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block topbar %}{% endblock %}
+{% block content %}
+{% if not enabled and local_mode %}
+<div class="card">
+  <h2>Turn on the AI assistant (free)</h2>
+  <p>The assistant needs an AI key. A free Google Gemini key takes one minute:</p>
+  <ol>
+    <li>Open <b>aistudio.google.com</b> and sign in with a Google account.</li>
+    <li>Click <b>Get API key</b>, then create one and copy it.</li>
+    <li>Paste it below and press Save.</li>
+  </ol>
+  <form class="form" method="post" action="{{ url_for('assistant_key') }}">
+    {{ m.csrf() }}
+    <label>Service
+      <select name="provider"><option value="gemini">Google Gemini (free)</option><option value="anthropic">Anthropic Claude (paid)</option></select></label>
+    <label>API key <input name="key" type="password" required autocomplete="off" placeholder="Paste your key here"></label>
+    <button class="btn primary">Save key</button>
+  </form>
+  <p class="muted small">The key stays on this PC. On Google's free tier, what you send may be used to improve Google's products.</p>
+</div>
+{% elif not enabled %}
+<div class="card">
+  <h2>The AI assistant is not switched on</h2>
+  <p>Whoever runs the server needs to add an AI key, then restart. A free Google Gemini key works
+  (get one at aistudio.google.com):</p>
+  <pre class="code">set GEMINI_API_KEY=your-key-here      (Windows)
+export GEMINI_API_KEY=your-key-here   (Mac / Linux)
+python server.py</pre>
+  <p class="muted small">Or use ANTHROPIC_API_KEY for Claude (paid).</p>
+  <p class="muted small">In PyCharm: Run &gt; Edit Configurations &gt; Environment variables.</p>
+</div>
+{% else %}
+<div class="card chat" id="chat" data-csrf="{{ csrf_token }}"
+     data-send="{{ url_for('assistant_send') }}" data-undo="{{ url_for('assistant_undo') }}"
+     data-confirm="{{ url_for('assistant_confirm') }}" data-cancel="{{ url_for('assistant_cancel') }}">
+  <div class="chat-log" id="chat-log" aria-live="polite">
+    <div class="bubble bot">Hi! Tell me what happened with your money and I'll record it. Try:</div>
+    <div class="chips">
+      <button type="button" class="chip" data-say="Lunch 12.50 today, paid with cash">Lunch 12.50 today, paid with cash</button>
+      <button type="button" class="chip" data-say="Got salary 3000 on the 25th into Bank">Got salary 3000 on the 25th into Bank</button>
+      <button type="button" class="chip" data-say="How much did I spend on food this month?">How much did I spend on food this month?</button>
+      <button type="button" class="chip" data-say="Change my last coffee to 5.20">Change my last coffee to 5.20</button>
+    </div>
+  </div>
+  <form class="chat-form" id="chat-form" autocomplete="off">
+    <input id="chat-input" maxlength="1000" placeholder="Type what you spent or earned..." required>
+    <button class="btn primary" id="chat-send">Send</button>
+  </form>
+  <p class="muted small" id="chat-left">{{ left }} of {{ limit }} messages left today. Your records are sent to the AI service to answer.
+    {% if provider == 'gemini' %}On Google's free tier, what you send may be used to improve Google's products.{% endif %}</p>
+</div>
+{% if local_mode %}
+<details class="card"><summary class="muted small">AI key settings</summary>
+  <form class="form" method="post" action="{{ url_for('assistant_key') }}">{{ m.csrf() }}
+    <input type="hidden" name="remove" value="1"><button class="btn small danger">Remove my AI key</button></form>
+</details>
+{% endif %}
+<script src="{{ url_for('static', filename='assistant.js') }}" defer></script>
+{% endif %}
+{% endblock %}

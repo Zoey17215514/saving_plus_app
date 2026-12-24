@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block topbar %}{{ m.month_nav(mc, 'budget') }}{% endblock %}
+{% block content %}
+<section class="card">
+  {% if total_b %}
+  <h2>Total budget: {{ total_b|money }}</h2>
+  <div class="bar big {{ 'over' if total_s > total_b else 'ok' }}"><span style="width:{{ total_pct }}%"></span></div>
+  <p class="muted">{{ total_s|money }} spent ({{ '%.0f'|format(total_s / total_b * 100) }}%).
+    {% if total_s <= total_b %}{{ (total_b - total_s)|money }} left this month.{% else %}Over budget by {{ (total_s - total_b)|money }}.{% endif %}</p>
+  {% else %}<h2>No budgets yet</h2><p class="muted">Set a monthly limit for a category below.</p>{% endif %}
+</section>
+<section class="card">
+  {% for it in items %}
+  <div class="budget-row">
+    <div class="budget-top"><b>{{ it.name }}</b>
+      <span class="muted">{% if it.budget %}<span class="lvl-{{ it.level }}">{{ it.spent|money }} / {{ it.budget|money }}</span>{% else %}{{ it.spent|money }} spent · no limit{% endif %}</span></div>
+    <div class="bar {{ it.level if it.budget else '' }}"><span style="width:{{ it.pct }}%"></span></div>
+    <form class="inline-form" method="post" action="{{ url_for('budget_set') }}">
+      {{ m.csrf() }}<input type="hidden" name="category" value="{{ it.name }}"><input type="hidden" name="m" value="{{ mc.key }}">
+      <input name="amount" inputmode="decimal" placeholder="{{ 'Change limit' if it.budget else 'Monthly limit' }}" value="{{ '%g'|format(it.budget) if it.budget else '' }}" aria-label="Budget for {{ it.name }}">
+      <button class="btn small">{{ 'Update' if it.budget else 'Set' }}</button>
+    </form>
+  </div>
+  {% endfor %}
+  <p class="hint">Enter 0 to remove a limit. Bars turn orange at 80% and red when over.</p>
+</section>
+{% endblock %}

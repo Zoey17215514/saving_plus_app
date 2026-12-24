@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block topbar %}{{ m.month_nav(mc, 'calendar') }}{% endblock %}
+{% block content %}
+<section class="cal-layout">
+  <div class="card cal">
+    <div class="cal-grid cal-head">{% for w in weekdays %}<span>{{ w }}</span>{% endfor %}</div>
+    {% for week in weeks %}
+    <div class="cal-grid">
+      {% for c in week %}
+        {% if c %}
+        <a class="cal-cell {{ 'today' if c.today }} {{ 'selected' if c.selected }}" href="{{ url_for('calendar', m=mc.key, d=c.iso) }}">
+          <b>{{ c.day }}</b>
+          {% if c.inc %}<small class="income">+{{ c.inc|round|int }}</small>{% endif %}
+          {% if c.exp %}<small class="expense">-{{ c.exp|round|int }}</small>{% endif %}
+        </a>
+        {% else %}<span class="cal-cell blank"></span>{% endif %}
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+  <div class="card day-panel">
+    <h2>{{ selected|pretty_date }}</h2>
+    <p class="muted">Income {{ day_inc|money }} · Expense {{ day_exp|money }}</p>
+    <a class="btn primary wide" href="{{ url_for('tx_new', d=selected) }}">+ Add on this day</a>
+    {% for t in rows %}{{ m.tx_row(t) }}{% else %}{{ m.empty('No transactions on this day.') }}{% endfor %}
+  </div>
+</section>
+{% endblock %}

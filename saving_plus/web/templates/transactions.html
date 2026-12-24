@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block topbar %}{% if not everything %}{{ m.month_nav(mc, 'transactions', {'q': q, 'type': kind}) }}{% endif %}{% endblock %}
+{% block content %}
+<form class="toolbar" method="get">
+  <input type="hidden" name="m" value="{{ mc.key }}">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search category, note or account" maxlength="60">
+  <select name="type" aria-label="Type">
+    {% for k in ['All', 'Expense', 'Income', 'Transfer'] %}<option {{ 'selected' if k == kind else '' }}>{{ k }}</option>{% endfor %}
+  </select>
+  <label class="check"><input type="checkbox" name="all" value="1" {{ 'checked' if everything else '' }}> All time</label>
+  <button class="btn">Search</button>
+</form>
+<section class="card">
+  {% for day, items, inc, exp in days %}
+  <div class="day-head"><b>{{ day|pretty_date }}{% if everything %} <small class="muted">{{ day[:4] }}</small>{% endif %}</b>
+    <span>{% if inc %}<i class="income">+{{ inc|money }}</i>{% endif %}{% if exp %}<i class="expense">-{{ exp|money }}</i>{% endif %}</span></div>
+  {% for t in items %}{{ m.tx_row(t) }}{% endfor %}
+  {% else %}{{ m.empty('Nothing here yet. Press “+ Add” to record a transaction.') }}{% endfor %}
+  {% if everything and count >= 500 %}<p class="muted center">Showing the latest 500. Narrow your search to see more.</p>{% endif %}
+</section>
+{% endblock %}

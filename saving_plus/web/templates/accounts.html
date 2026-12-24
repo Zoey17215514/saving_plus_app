@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block topbar %}{% endblock %}
+{% block content %}
+<section class="card stat"><span>Total balance (all accounts)</span><b class="{{ 'income' if net >= 0 else 'expense' }}">{{ net|money }}</b></section>
+<section class="acct-grid">
+  {% for a in items %}
+  <div class="card acct">
+    <h2>{{ a.name }}</h2>
+    <b class="big-num {{ 'income' if a.balance >= 0 else 'expense' }}">{{ a.balance|money }}</b>
+    <details><summary class="link">Edit or delete</summary>
+      <form class="form" method="post" action="{{ url_for('account_edit') }}">
+        {{ m.csrf() }}<input type="hidden" name="old" value="{{ a.name }}">
+        <label>Name <input name="name" value="{{ a.name }}" required maxlength="40"></label>
+        <label>Starting balance <input name="initial" value="{{ '%g'|format(a.initial) }}" inputmode="decimal"></label>
+        <button class="btn small primary">Save</button>
+      </form>
+      <form method="post" action="{{ url_for('account_delete') }}" data-confirm="Delete the account {{ a.name }}?">
+        {{ m.csrf() }}<input type="hidden" name="name" value="{{ a.name }}"><button class="btn small danger">Delete</button></form>
+    </details>
+  </div>
+  {% endfor %}
+</section>
+<details class="card new-box">
+  <summary class="btn primary">+ Add account</summary>
+  <form class="form" method="post" action="{{ url_for('account_new') }}">
+    {{ m.csrf() }}
+    <label>Name <input name="name" required maxlength="40" placeholder="Savings, E-wallet..."></label>
+    <label>Starting balance <input name="initial" value="0" inputmode="decimal"></label>
+    <button class="btn primary">Add account</button>
+  </form>
+</details>
+{% endblock %}

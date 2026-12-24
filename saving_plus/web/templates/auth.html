@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}{{ 'Create account' if mode == 'register' else 'Log in' }} · {{ app_name }}{% endblock %}
+{% block body %}
+<div class="auth-wrap">
+  <form class="card auth-card" method="post" autocomplete="on">
+    {{ m.csrf() }}
+    <img class="auth-logo" src="{{ url_for('static', filename='icon-192.png') }}" alt="">
+    <h1>{{ app_name }}</h1>
+    <p class="muted">{{ 'Create your free account' if mode == 'register' else 'Log in to manage your money' }}</p>
+    {% with msgs = get_flashed_messages() %}{% for msg in msgs %}<div class="notice">{{ msg }}</div>{% endfor %}{% endwith %}
+    {% if error %}<div class="error">{{ error }}</div>{% endif %}
+    <label>Username
+      <input name="username" required minlength="3" maxlength="30" autocomplete="username" autofocus value="{{ request.form.get('username', '') }}">
+    </label>
+    <label>Password
+      <input name="password" type="password" required minlength="{{ 8 if mode == 'register' else 1 }}" maxlength="200"
+             autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}">
+    </label>
+    {% if mode == 'register' %}
+    <label>Repeat password
+      <input name="password2" type="password" required autocomplete="new-password">
+    </label>
+    {% if needs_invite %}<label>Invite code <input name="invite" required autocomplete="off"></label>{% endif %}
+    <p class="hint">At least 8 characters. Your data is private to your account.</p>
+    {% endif %}
+    <button class="btn primary wide">{{ 'Create account' if mode == 'register' else 'Log in' }}</button>
+    {% if mode == 'login' and signup %}<p class="muted center">New here? <a href="{{ url_for('register') }}">Create an account</a></p>{% endif %}
+    {% if mode == 'register' %}<p class="muted center">Already have one? <a href="{{ url_for('login') }}">Log in</a></p>{% endif %}
+  </form>
+</div>
+{% endblock %}

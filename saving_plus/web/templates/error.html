@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block body %}
+<div class="auth-wrap"><div class="card auth-card center">
+  <h1>{{ code }}</h1><p>{{ message }}</p>
+  <a class="btn primary" href="/">Back to {{ app_name }}</a>
+</div></div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block topbar %}
+<div class="monthnav">
+  <a class="icon-btn" href="{{ url_for('summary', y=year - 1) }}" aria-label="Previous year">‹</a>
+  <span class="month-title">{{ year }}</span>
+  <a class="icon-btn" href="{{ url_for('summary', y=year + 1) }}" aria-label="Next year">›</a>
+</div>
+{% endblock %}
+{% block content %}
+<section class="stats3">
+  <div class="card stat"><span>Income this year</span><b class="income">{{ inc|money }}</b></div>
+  <div class="card stat"><span>Expense this year</span><b class="expense">{{ exp|money }}</b></div>
+  <div class="card stat"><span>Saved this year</span><b class="{{ 'income' if inc >= exp else 'expense' }}">{{ (inc - exp)|money }}</b></div>
+</section>
+<section class="grid2 wide-left">
+  <div class="card"><h2>Month by month</h2>{{ chart }}</div>
+  <div class="card">
+    <table class="table">
+      <thead><tr><th>Month</th><th>Income</th><th>Expense</th><th>Balance</th></tr></thead>
+      <tbody>
+      {% for key, y, mo, i, e in rows %}
+      <tr><td><a href="{{ url_for('transactions', m=key) }}">{{ months[mo] }}</a></td>
+        <td class="income">{{ '{:,.0f}'.format(i) if i else '-' }}</td>
+        <td class="expense">{{ '{:,.0f}'.format(e) if e else '-' }}</td>
+        <td><b class="{{ 'income' if i >= e else 'expense' }}">{{ '{:,.0f}'.format(i - e) if (i or e) else '-' }}</b></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

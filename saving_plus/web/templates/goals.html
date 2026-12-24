@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block topbar %}{% endblock %}
+{% block content %}
+<details class="card new-box">
+  <summary class="btn primary">+ New goal</summary>
+  <form class="form" method="post" action="{{ url_for('goal_new') }}">
+    {{ m.csrf() }}
+    <label>Goal name <input name="name" required maxlength="60" placeholder="Laptop, Japan trip..."></label>
+    <label>Target amount <input name="target" required inputmode="decimal"></label>
+    <label>Already saved <input name="saved" inputmode="decimal" value="0"></label>
+    <label>Deadline (optional) <input type="date" name="deadline"></label>
+    <button class="btn primary">Create goal</button>
+  </form>
+</details>
+<section class="goal-grid">
+  {% for g in items %}
+  <div class="card goal">
+    <h2>{{ g.name }}</h2>
+    <p>{{ g.saved|money }} of {{ g.target|money }}</p>
+    <div class="bar big {{ 'ok' if g.done else 'blue' }}"><span style="width:{{ g.pct }}%"></span></div>
+    <p class="muted small">
+      {% if g.done %}<b class="income">Goal reached!</b>
+      {% else %}{{ '%.0f'|format(g.pct) }}% saved · {{ (g.target - g.saved)|money }} to go
+        {% if g.days is not none %}{% if g.days < 0 %}<br><span class="expense">Deadline passed ({{ g.deadline }})</span>
+        {% else %}<br>{{ g.days }} days left · save about {{ g.need|money }} / month{% endif %}{% endif %}{% endif %}</p>
+    <form class="inline-form" method="post" action="{{ url_for('goal_adjust', gid=g.id) }}">
+      {{ m.csrf() }}<input name="amount" inputmode="decimal" placeholder="Amount" aria-label="Amount for {{ g.name }}" required>
+      <button class="btn small primary" name="action" value="add">Add</button>
+      <button class="btn small" name="action" value="withdraw">Withdraw</button>
+    </form>
+    <details><summary class="link">Edit or delete</summary>
+      <form class="form" method="post" action="{{ url_for('goal_edit', gid=g.id) }}">
+        {{ m.csrf() }}
+        <label>Name <input name="name" value="{{ g.name }}" required maxlength="60"></label>
+        <label>Target <input name="target" value="{{ '%g'|format(g.target) }}" required inputmode="decimal"></label>
+        <label>Deadline <input type="date" name="deadline" value="{{ g.deadline or '' }}"></label>
+        <button class="btn small primary">Save changes</button>
+      </form>
+      <form method="post" action="{{ url_for('goal_delete', gid=g.id) }}" data-confirm="Delete this goal?">{{ m.csrf() }}<button class="btn small danger">Delete goal</button></form>
+    </details>
+  </div>
+  {% else %}<div class="card">{{ m.empty('No goals yet. Press “+ New goal” to start saving for something.') }}</div>{% endfor %}
+</section>
+{% endblock %}
