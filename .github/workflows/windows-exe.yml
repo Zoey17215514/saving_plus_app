@@ -1,0 +1,32 @@
+name: Build Windows app (SavingPlus.exe)
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Install
+        run: python -m pip install -r requirements-desktop.txt
+      - name: Build exe
+        run: >
+          python -m PyInstaller --noconfirm --clean --onefile --windowed --name SavingPlus
+          --icon assets/icon.ico
+          --add-data "saving_plus/web/templates;saving_plus/web/templates"
+          --add-data "saving_plus/web/static;saving_plus/web/static"
+          --add-data "assets;assets"
+          --hidden-import waitress --collect-submodules webview
+          desktop_app.py
+      - name: Smoke-test the exe
+        shell: pwsh
+        run: |
+          $env:SAVING_PLUS_SELFTEST_OUT = "$PWD\selftest.txt"
+          $p = Start-Process -FilePath dist\SavingPlus.exe -ArgumentList "--selftest" -PassThru -Wait
+          Get-Content selftest.txt
+          if ($p.ExitCode -ne 0) { exit 1 }
+      - uses: actions/upload-artifact@v4
+        with: { name: SavingPlus-windows, path: dist/SavingPlus.exe }
